@@ -1,0 +1,1102 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
+<title>افتح المسار | بروستاجيفا</title>
+<meta name="description" content="لعبة افتح المسار من بروستاجيفا – العب واجمع روشتات وزمايل وخذ هدية كازيون 1,500 جنيه.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314264a'/%3E%3Ccircle cx='32' cy='24' r='7' fill='%23e9b949'/%3E%3Crect x='16' y='40' width='32' height='6' rx='3' fill='%2359b8e8'/%3E%3C/svg%3E">
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+
+:root {
+  --paper: #f4f6fa;
+  --card: #ffffff;
+  --ink: #16203a;
+  --muted: #5d6a82;
+  --line: rgba(20, 38, 74, .10);
+  --navy: #14264a;
+  --red: #d8362f;
+  --blue: #1f90c8;
+  --gold: #e9b949;
+  --ok: #1f8a5b;
+  --radius: 16px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0b1220;
+    --card: #141d31;
+    --ink: #e8edf7;
+    --muted: #9aa8c0;
+    --line: rgba(255, 255, 255, .10);
+    --navy: #cdd9f0;
+    --ok: #4ec98d;
+  }
+  html, body { background: var(--paper); }
+  .stage::before { opacity: .10; }
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: "Noto Kufi Arabic", "Noto Sans Arabic", "Segoe UI", system-ui, -apple-system, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
+}
+
+.wrap {
+  max-width: 460px;
+  margin: 0 auto;
+  padding: max(12px, env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));
+}
+
+.top { text-align: center; }
+
+.kicker {
+  font-size: 11px;
+  letter-spacing: .16em;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+h1 {
+  margin: 4px 0 0;
+  font-size: clamp(22px, 6.4vw, 28px);
+  font-weight: 800;
+  color: var(--navy);
+  letter-spacing: -.01em;
+}
+
+.sub {
+  margin: 6px auto 0;
+  max-width: 34ch;
+  font-size: clamp(12px, 3.4vw, 13.5px);
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+/* ---------------- game ---------------- */
+
+.stage {
+  position: relative;
+  width: min(100%, 320px);
+  aspect-ratio: 320 / 460;
+  margin: 12px auto 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: radial-gradient(120% 80% at 50% 0%, #16405f 0%, #0b2440 55%, #08192e 100%);
+  box-shadow: 0 14px 30px -18px rgba(10, 30, 60, .75);
+}
+
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("box.png") center 62% / 62% no-repeat;
+  opacity: .16;
+  filter: blur(.3px);
+  pointer-events: none;
+}
+
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  padding: 12px 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  overflow-y: auto;
+  color: #fff;
+  background: linear-gradient(180deg, rgba(8, 22, 44, .58), rgba(8, 22, 44, .82));
+  -webkit-overflow-scrolling: touch;
+}
+
+.overlay[hidden] { display: none; }
+
+.overlay h2 {
+  margin: 2px 0 0;
+  font-size: 18px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.goal {
+  margin: 0 0 2px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  text-align: center;
+  color: #dbe6f6;
+}
+
+.goal b { color: var(--gold); font-size: 15px; }
+
+.inp {
+  width: 100%;
+  font-family: inherit;
+  font-size: 16px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, .4);
+  background: rgba(255, 255, 255, .96);
+  color: #16203a;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+select.inp {
+  background-image: linear-gradient(45deg, transparent 50%, #6b7a92 50%), linear-gradient(135deg, #6b7a92 50%, transparent 50%);
+  background-position: calc(0% + 14px) 50%, calc(0% + 19px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-left: 30px;
+}
+
+.inp:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(233, 185, 73, .28); }
+.inp:disabled { opacity: .6; }
+
+.btn {
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  border: 0;
+  border-radius: 12px;
+  padding: 11px 18px;
+  background: var(--red);
+  color: #fff;
+  cursor: pointer;
+}
+
+.btn:active { transform: translateY(1px); }
+.btn[disabled] { opacity: .6; }
+.btn.ghost { background: transparent; color: inherit; border: 1px solid var(--line); }
+.btn.small { font-size: 13px; padding: 9px 14px; }
+
+.err {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #ffd5d2;
+  background: rgba(216, 54, 47, .28);
+  border: 1px solid rgba(255, 120, 110, .5);
+  border-radius: 9px;
+  padding: 6px 8px;
+}
+
+.note {
+  margin: 2px 0 0;
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: center;
+  color: rgba(255, 255, 255, .78);
+}
+
+.zone {
+  width: min(100%, 320px);
+  margin: 10px auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 6px 4px;
+  border: 2px solid var(--red);
+  border-radius: 16px;
+  background: var(--card);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.zone img { width: 128px; height: auto; display: block; pointer-events: none; }
+.zone span { font-size: 12px; font-weight: 800; color: var(--red); }
+.zone:active { transform: scale(.985); }
+
+/* ---------------- progress panel ---------------- */
+
+.panel {
+  margin-top: 18px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 14px;
+}
+
+.panel[hidden] { display: none; }
+
+.panel h2 { margin: 0; font-size: 17px; font-weight: 800; color: var(--navy); }
+.panel .lead { margin: 6px 0 0; font-size: 12.5px; line-height: 1.75; color: var(--muted); }
+
+.tasks { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+
+.task {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 11px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.task .tick {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: transparent;
+}
+
+.task.done .tick { background: var(--ok); border-color: var(--ok); color: #fff; }
+.task .t { flex: 1 1 auto; }
+.task .v { flex: 0 0 auto; font-size: 12px; font-weight: 800; color: var(--muted); }
+.task.done .v { color: var(--ok); }
+
+.banner {
+  margin-top: 12px;
+  border-radius: 12px;
+  padding: 11px 12px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--gold) 14%, transparent);
+}
+
+.banner.ok {
+  background: color-mix(in srgb, var(--ok) 14%, transparent);
+  border-color: color-mix(in srgb, var(--ok) 45%, transparent);
+}
+
+.block { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.block h3 { margin: 0; font-size: 14px; font-weight: 800; color: var(--navy); }
+.block .hint { margin: 5px 0 0; font-size: 12px; line-height: 1.7; color: var(--muted); }
+
+.grid { display: grid; gap: 7px; margin-top: 9px; }
+.grid.two { grid-template-columns: 1fr 1fr; }
+
+.field label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 3px; }
+
+.field input {
+  width: 100%;
+  font-family: inherit;
+  font-size: 16px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  outline: none;
+}
+
+.field input:focus { border-color: var(--blue); }
+
+.row { display: flex; gap: 7px; margin-top: 9px; align-items: stretch; }
+.row .grow { flex: 1 1 auto; min-width: 0; }
+
+.linkbox {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: inherit;
+  font-size: 12px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px dashed var(--line);
+  background: var(--paper);
+  color: var(--muted);
+  direction: ltr;
+  text-align: left;
+}
+
+.mini {
+  margin: 9px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 5px;
+  font-size: 12.5px;
+}
+
+.mini li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.mini .st { color: var(--muted); font-size: 11.5px; }
+.mini .st.ok { color: var(--ok); font-weight: 700; }
+
+.msg { margin: 8px 0 0; font-size: 12px; line-height: 1.6; }
+.msg.bad { color: var(--red); }
+.msg.good { color: var(--ok); }
+
+.foot {
+  margin: 18px 0 0;
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.who { margin: 10px 0 0; text-align: center; font-size: 12px; color: var(--muted); }
+.who b { color: var(--navy); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="kicker">بروستاجيفا</div>
+    <h1>افتح المسار</h1>
+    <p class="sub">اضغط على علبة بروستاجيفا تحت عشان نصّي البروستاتا يبعدوا وتعدّي الكور.</p>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="cv" aria-label="لعبة افتح المسار"></canvas>
+
+    <!-- start / register -->
+    <div class="overlay" id="scForm">
+      <h2>جاهز؟</h2>
+      <p class="goal">الهدف: <b>13,000</b> نقطة<br>اللي يوصله ياخد هدية</p>
+      <input class="inp" id="fName" placeholder="الاسم" autocomplete="name">
+      <input class="inp" id="fPhone" placeholder="رقم التليفون" inputmode="tel" autocomplete="tel" dir="ltr">
+      <input class="inp" id="fHosp" placeholder="اسم المستشفى">
+      <input class="inp" id="fClinic" placeholder="مكان العيادة">
+      <select class="inp" id="fGov"><option value="" selected disabled>المحافظة</option></select>
+      <select class="inp" id="fMarkaz" disabled><option value="" selected disabled>اختار المحافظة الأول</option></select>
+      <select class="inp" id="fHeard"><option value="" selected disabled>عرفت اللعبة عن طريق إيه؟</option></select>
+      <p class="err" id="fErr" hidden></p>
+      <button class="btn" id="btnStart" type="button">ابدأ</button>
+      <p class="note">بياناتك بتتسجل عند فريق ماش للتواصل معاك بخصوص المنتج</p>
+    </div>
+
+    <!-- returning doctor -->
+    <div class="overlay" id="scReady" hidden>
+      <h2 id="readyHi">أهلاً بيك</h2>
+      <p class="goal">الهدف: <b>13,000</b> نقطة<br>اللي يوصله ياخد هدية</p>
+      <button class="btn" id="btnPlay" type="button">ابدأ اللعب</button>
+      <button class="btn ghost" id="btnSee" type="button" style="color:#fff;border-color:rgba(255,255,255,.35)">شوف تقدمي</button>
+      <p class="note">اضغط على العلبة تحت عشان تفتح المسار للكور.</p>
+    </div>
+
+    <!-- game over -->
+    <div class="overlay" id="scOver" hidden>
+      <h2 id="overTitle">المسار اتقفل</h2>
+      <p class="goal" id="overScore"></p>
+      <div id="overTips" style="font-size:11.5px;line-height:1.7;color:#dbe6f6;display:grid;gap:6px"></div>
+      <button class="btn" id="btnAgain" type="button">العب تاني</button>
+      <button class="btn ghost" id="btnTasks" type="button" style="color:#fff;border-color:rgba(255,255,255,.35)">خطوات الهدية</button>
+    </div>
+  </div>
+
+  <button class="zone" id="zone" type="button" aria-label="اضغط على علبة بروستاجيفا">
+    <img src="box.png" alt="علبة بروستاجيفا" draggable="false">
+    <span>اضغط هنا</span>
+  </button>
+
+  <section class="panel" id="panel" hidden>
+    <h2>خطوات الهدية</h2>
+    <p class="lead">الهدية فاوتشرات كازيون بـ <b>1,500 جنيه</b>. لازم تكمّل التلاتة. فريق ماش هو اللي بيراجع ويبعت الفاوتشر، مش بيوصلك فورًا من اللعبة.</p>
+
+    <ul class="tasks">
+      <li class="task" id="taskGame">
+        <span class="tick">✓</span>
+        <span class="t">اللعبة: توصل 13,000 نقطة</span>
+        <span class="v" id="vGame">لسه</span>
+      </li>
+      <li class="task" id="taskPat">
+        <span class="tick">✓</span>
+        <span class="t">الروشتات: تسجّل 5 روشتات بروستاجيفا</span>
+        <span class="v" id="vPat">0/5</span>
+      </li>
+      <li class="task" id="taskInv">
+        <span class="tick">✓</span>
+        <span class="t">الدعوات: 5 دكاترة يسجلوا ويلعبوا من لينكك</span>
+        <span class="v" id="vInv">0/5</span>
+      </li>
+    </ul>
+
+    <div class="banner" id="banner"></div>
+
+    <div class="block" id="blockPat">
+      <h3>سجّل روشتة</h3>
+      <p class="hint">اكتب بيانات المريض اللي كتبتله بروستاجيفا. كل روشتة بتتحسب مرة واحدة.</p>
+      <div class="grid">
+        <div class="field"><label for="pName">اسم المريض</label><input id="pName" autocomplete="off"></div>
+        <div class="grid two">
+          <div class="field"><label for="pPhone">تليفون المريض</label><input id="pPhone" inputmode="tel" dir="ltr" autocomplete="off"></div>
+          <div class="field"><label for="pAge">السن (اختياري)</label><input id="pAge" inputmode="numeric" autocomplete="off"></div>
+        </div>
+      </div>
+      <div class="row"><button class="btn small" id="btnPat" type="button">أضف الروشتة</button></div>
+      <p class="msg" id="patMsg" hidden></p>
+      <ul class="mini" id="patList"></ul>
+    </div>
+
+    <div class="block" id="blockInv">
+      <h3>دعوة الزمايل</h3>
+      <p class="hint">ابعت اللينك لزمايلك. الدعوة بتتحسب لما الدكتور يسجل ويلعب لعبة كاملة.</p>
+      <div class="row">
+        <input class="linkbox" id="invLink" readonly>
+        <button class="btn small" id="btnCopy" type="button">انسخ</button>
+      </div>
+      <div class="row">
+        <a class="btn small ghost" id="waShare" target="_blank" rel="noopener" style="flex:1 1 auto;text-align:center;text-decoration:none">ابعت على واتساب</a>
+      </div>
+      <ul class="mini" id="invList"></ul>
+    </div>
+
+    <p class="msg" id="panelMsg" hidden></p>
+  </section>
+
+  <p class="foot">لعبة توعية. بياناتك وبيانات مرضاك بتوصل لفريق ماش بس.</p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var API = "https://script.google.com/macros/s/AKfycbxVoLz9_iB6sCMt9eXgi3iPt6rAg23wnr_8zREXlnngSGAe3bkZu8ZOyqZspn6Xwc2u/exec";
+
+  /* ---------------- data ---------------- */
+
+  var GOVS = {
+    "القاهرة": ["القاهرة", "مدينة نصر", "مصر الجديدة", "المعادي", "حلوان", "شبرا", "الزمالك", "وسط البلد", "المرج", "عين شمس", "مدينة السلام", "بدر", "الشروق", "القاهرة الجديدة", "15 مايو", "أخرى"],
+    "الجيزة": ["الجيزة", "السادس من أكتوبر", "الشيخ زايد", "حدائق أكتوبر", "الهرم", "فيصل", "العمرانية", "بولاق الدكرور", "إمبابة", "الدقي", "العجوزة", "منشأة القناطر", "أوسيم", "كرداسة", "أبو النمرس", "الحوامدية", "البدرشين", "العياط", "الصف", "أطفيح", "الواحات البحرية", "أخرى"],
+    "الإسكندرية": ["الإسكندرية", "برج العرب", "برج العرب الجديدة", "أخرى"],
+    "القليوبية": ["بنها", "قليوب", "شبرا الخيمة", "القناطر الخيرية", "الخانكة", "كفر شكر", "طوخ", "قها", "العبور", "شبين القناطر", "الخصوص", "أخرى"],
+    "الدقهلية": ["المنصورة", "المنصورة الجديدة", "طلخة", "ميت غمر", "دكرنس", "أجا", "منية النصر", "السنبلاوين", "الكردي", "بني عبيد", "المنزلة", "تمي الأمديد", "الجمالية", "شربين", "المطرية", "بلقاس", "ميت سلسيل", "جمصة", "محلة دمنة", "نبروه", "أخرى"],
+    "الشرقية": ["الزقازيق", "العاشر من رمضان", "منيا القمح", "بلبيس", "مشتول السوق", "القنايات", "أبو حماد", "القرين", "ههيا", "أبو كبير", "فاقوس", "الصالحية الجديدة", "الإبراهيمية", "ديرب نجم", "كفر صقر", "أولاد صقر", "الحسينية", "صان الحجر", "أخرى"],
+    "الغربية": ["طنطا", "المحلة الكبرى", "كفر الزيات", "زفتى", "السنطة", "قلين", "بسيون", "سمنود", "أخرى"],
+    "المنوفية": ["شبين الكوم", "مدينة السادات", "منوف", "سرس الليان", "أشمون", "الباجور", "قويسنا", "بركة السبع", "تلا", "الشهداء", "أخرى"],
+    "البحيرة": ["دمنهور", "كفر الدوار", "رشيد", "إدكو", "أبو المطامير", "أبو حمص", "الدلنجات", "المحمودية", "الرحمانية", "إيتاي البارود", "حوش عيسى", "شبراخيت", "كوم حمادة", "بدر", "وادي النطرون", "النوبارية الجديدة", "أخرى"],
+    "كفر الشيخ": ["كفر الشيخ", "دسوق", "فوه", "مطوبس", "برج البرلس", "بلطيم", "الحامول", "بيلا", "الرياض", "سيدي سالم", "قلين", "سيدي غازي", "أخرى"],
+    "دمياط": ["دمياط", "دمياط الجديدة", "رأس البر", "فارسكور", "كفر سعد", "الزرقا", "السرو", "الروضة", "كفر البطيخ", "عزبة البرج", "ميت أبو غالب", "أخرى"],
+    "بورسعيد": ["بورسعيد", "بورفؤاد", "أخرى"],
+    "الإسماعيلية": ["الإسماعيلية", "فايد", "القنطرة شرق", "القنطرة غرب", "التل الكبير", "أبو صوير", "القصاصين الجديدة", "أخرى"],
+    "السويس": ["السويس", "عتاقة", "الجناين", "أخرى"],
+    "الفيوم": ["الفيوم", "الفيوم الجديدة", "طامية", "سنورس", "إطسا", "إبشواي", "يوسف الصديق", "أخرى"],
+    "بني سويف": ["بني سويف", "بني سويف الجديدة", "الواسطى", "ناصر", "إهناسيا", "ببا", "سمسطا", "الفشن", "أخرى"],
+    "المنيا": ["المنيا", "المنيا الجديدة", "العدوة", "مغاغة", "بني مزار", "مطاي", "سمالوط", "أبو قرقاص", "ملوي", "دير مواس", "أخرى"],
+    "أسيوط": ["أسيوط", "أسيوط الجديدة", "ديروط", "القوصية", "منفلوط", "أبنوب", "أبو تيج", "الغنايم", "ساحل سليم", "البداري", "صدفا", "الفتح", "أخرى"],
+    "سوهاج": ["سوهاج", "سوهاج الجديدة", "أخميم", "البلينا", "المراغة", "المنشأة", "دار السلام", "جرجا", "جهينة", "ساقلتة", "طما", "طهطا", "أخرى"],
+    "قنا": ["قنا", "قنا الجديدة", "أبو تشت", "نجع حمادي", "دشنا", "الوقف", "قفط", "نقادة", "قوص", "أخرى"],
+    "الأقصر": ["الأقصر", "الأقصر الجديدة", "طيبة الجديدة", "القرنة", "أرمنت", "إسنا", "أخرى"],
+    "أسوان": ["أسوان", "أسوان الجديدة", "دراو", "كوم أمبو", "نصر النوبة", "إدفو", "الرديسية", "البصيلية", "أبو سمبل", "أخرى"],
+    "البحر الأحمر": ["الغردقة", "رأس غارب", "سفاجا", "القصير", "مرسى علم", "الشلاتين", "حلايب", "أخرى"],
+    "الوادي الجديد": ["الخارجة", "باريس", "موط", "الفرافرة", "بلاط", "أخرى"],
+    "مطروح": ["مرسى مطروح", "الحمام", "العلمين", "الضبعة", "النجيلة", "براني", "السلوم", "سيوة", "أخرى"],
+    "شمال سيناء": ["العريش", "الشيخ زويد", "رفح", "بئر العبد", "الحسنة", "نخل", "أخرى"],
+    "جنوب سيناء": ["الطور", "شرم الشيخ", "دهب", "نويبع", "طابا", "سانت كاترين", "أبو رديس", "أبو زنيمة", "رأس سدر", "أخرى"]
+  };
+
+  var HEARD = ["صيدلي", "مندوب ماش", "فيسبوك", "واتساب", "صديق أو قريب", "مؤتمر المسالك", "أخرى"];
+
+  var SNIPPETS = [
+    "بروستاجيفا بيجمع 11 مادة فعالة في قرص واحد، مش مادة واحدة أو اتنين زي أغلب المنتجات العشبية.",
+    "السوبالميتو بتركيز 450 مجم من أهم نقاط قوة تركيبة بروستاجيفا.",
+    "مش كفاية إن المنتج يكتب اسم عشبة على العلبة. المهم كمية المادة الفعالة جوه القرص.",
+    "بدل ما تشتري كذا منتج وتلتزم بكذا علبة في اليوم، بروستاجيفا قرص واحد بتركيبة متكاملة.",
+    "الليكوبين والسيلينيوم بيحموا الخلايا من الإجهاد التأكسدي اللي بيزيد مع العمر.",
+    "الزنك والنحاس والأحماض الأمينية بيساعدوا الخلايا تنمو بشكل سليم وترجع لطبيعتها.",
+    "الجرعة المقترحة من بروستاجيفا قرص واحد يوميًا، ويُفضل بالليل.",
+    "اختيار منتج البروستاتا مش مسألة اسم، دي مسألة تركيبة وتركيز.",
+    "قلل الكافيين والمشروبات الغازية، واشرب مياه بانتظام على مدار اليوم."
+  ];
+
+  var GOAL = 13000;
+  var NEED_PAT = 5;
+  var NEED_INV = 5;
+
+  /* ---------------- game engine ---------------- */
+
+  var W = 320, H = 460, CX = 160, OB_Y = 230, OB_H = 90, R = 11;
+  var GMAX = 120, NEED = 2 * R + 6, TAP_GAIN = 0.16;
+
+  var cv = document.getElementById("cv");
+  var ctx = cv.getContext("2d");
+  var dpr = Math.min(window.devicePixelRatio || 1, 3);
+  cv.width = W * dpr;
+  cv.height = H * dpr;
+  ctx.scale(dpr, dpr);
+
+  var phase = "form";
+  var st = fresh();
+  var best = 0;
+
+  function fresh() {
+    return { g: 1, balls: [], spawn: 0.5, score: 0, passed: 0, meter: 0, level: 1, t: 0, pulse: 0 };
+  }
+
+  function draw(now) {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "rgba(8,28,60,.5)";
+    ctx.fillRect(0, 0, W, H);
+
+    var half = st.g * GMAX / 2;
+    var danger = st.meter;
+
+    ctx.strokeStyle = "rgba(255,255,255,.75)";
+    ctx.lineWidth = 3;
+    var wl = CX - GMAX / 2 - 22, wr = CX + GMAX / 2 + 22;
+    ctx.beginPath();
+    ctx.moveTo(wl, 0); ctx.lineTo(wl, H);
+    ctx.moveTo(wr, 0); ctx.lineTo(wr, H);
+    ctx.stroke();
+
+    var breathe = 1 + 0.025 * Math.sin(now / 330);
+    var pulse = (1 + 0.06 * st.pulse) * breathe;
+    var shimmer = 0.5 + 0.5 * Math.sin(now / 450);
+
+    [-1, 1].forEach(function (side) {
+      var edge = CX + side * half;
+      ctx.save();
+      ctx.translate(edge, OB_Y);
+      ctx.scale(side * pulse, pulse);
+      var path = new Path2D();
+      path.moveTo(0, -OB_H);
+      path.bezierCurveTo(70, -OB_H - 6, 96, -40, 92, 10);
+      path.bezierCurveTo(88, 62, 52, OB_H + 8, 0, OB_H);
+      path.bezierCurveTo(6, 40, 6, -40, 0, -OB_H);
+      path.closePath();
+      var gr = ctx.createLinearGradient(0, -OB_H, 90, OB_H);
+      gr.addColorStop(0, "#ffffff");
+      gr.addColorStop(0.55, "#e3f2fb");
+      gr.addColorStop(1, "rgb(" + Math.round(190 + 30 * danger) + "," + Math.round(222 - 40 * danger) + "," + Math.round(242 - 50 * danger) + ")");
+      ctx.fillStyle = gr;
+      ctx.fill(path);
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#9cc3dd";
+      ctx.stroke(path);
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "rgba(120,170,205,.45)";
+      [-0.5, 0, 0.5].forEach(function (k) {
+        ctx.beginPath();
+        ctx.moveTo(8, k * OB_H);
+        ctx.quadraticCurveTo(45, k * OB_H + 14, 80, k * OB_H - 6);
+        ctx.stroke();
+      });
+      ctx.fillStyle = "rgba(255,255,255," + (0.35 + 0.35 * shimmer) + ")";
+      ctx.beginPath();
+      ctx.ellipse(48, -OB_H * 0.45, 22, 11, -0.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    st.balls.forEach(function (b) {
+      ctx.fillStyle = "#e9b949";
+      ctx.beginPath();
+      ctx.arc(CX, b.y, R, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.55)";
+      ctx.beginPath();
+      ctx.arc(CX - 3, b.y - 3, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    ctx.fillStyle = "rgba(255,255,255,.35)";
+    ctx.fillRect(10, 10, 12, H - 20);
+    ctx.fillStyle = danger > 0.7 ? "#d8362f" : "#e68a3a";
+    var mh = (H - 20) * st.meter;
+    ctx.fillRect(10, H - 10 - mh, 12, mh);
+
+    if (phase === "play" && st.t < 4) {
+      ctx.fillStyle = "#fff";
+      ctx.shadowColor = "rgba(0,0,0,.8)";
+      ctx.shadowBlur = 4;
+      ctx.font = "600 15px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("اضغط على العلبة تحت", CX, OB_Y + 5);
+      ctx.shadowBlur = 0;
+    }
+
+    ctx.shadowColor = "rgba(0,0,0,.85)";
+    ctx.shadowBlur = 4;
+    ctx.fillStyle = "#fff";
+    ctx.font = "700 18px system-ui, sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(String(Math.floor(st.score)), W - 12, 28);
+    ctx.font = "600 12px system-ui, sans-serif";
+    ctx.fillStyle = "#e6eef7";
+    ctx.fillText("Lv " + st.level, W - 12, 46);
+    ctx.fillText("/ " + GOAL.toLocaleString("en-US"), W - 12, 64);
+    ctx.shadowBlur = 0;
+  }
+
+  var last = performance.now();
+
+  function frame(now) {
+    var dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+
+    if (phase === "play") {
+      st.t += dt;
+      st.level = 1 + Math.floor(st.passed / 6);
+      st.g = Math.max(0, st.g - (0.11 + 0.04 * (st.level - 1)) * dt);
+      st.pulse = Math.max(0, st.pulse - dt * 6);
+
+      var open = st.g * GMAX >= NEED;
+      st.spawn -= dt;
+      var top = st.balls.length ? st.balls[0].y : 999;
+      if (st.spawn <= 0 && top > R * 3) {
+        st.balls.unshift({ y: -R });
+        st.spawn = Math.max(0.85, 1.65 - 0.075 * st.level);
+      }
+
+      var blocked = false;
+      for (var i = st.balls.length - 1; i >= 0; i--) {
+        var b = st.balls[i];
+        var speed = 95 + 12 * st.level;
+        var ny = b.y + speed * dt;
+        var topEdge = OB_Y - OB_H;
+        if (!open && b.y + R <= topEdge + 2 && ny + R > topEdge) ny = topEdge - R;
+        else if (!open && b.y + R > topEdge && b.y - R < OB_Y + OB_H) ny = b.y;
+        var ahead = st.balls[i + 1];
+        if (ahead && ny > ahead.y - 2 * R - 2) ny = Math.max(b.y, ahead.y - 2 * R - 2);
+        if (ny - b.y < speed * dt * 0.5) blocked = true;
+        b.y = ny;
+      }
+
+      var gone = st.balls.filter(function (b) { return b.y - R > H; });
+      if (gone.length) {
+        st.passed += gone.length;
+        st.score += 100 * gone.length;
+        st.balls = st.balls.filter(function (b) { return b.y - R <= H; });
+      }
+
+      var stuck = !open && blocked;
+      if (open && !blocked) st.score += dt * 10;
+      st.meter = stuck ? st.meter + dt / 5 : Math.max(0, st.meter - dt * 0.35);
+
+      if (st.score >= GOAL) return endGame(true);
+      if (st.meter >= 1) {
+        st.meter = 1;
+        return endGame(st.score >= GOAL);
+      }
+    }
+
+    draw(now);
+    requestAnimationFrame(frame);
+  }
+
+  function endGame(won) {
+    phase = "over";
+    var score = Math.floor(st.score);
+    if (score > best) best = score;
+    draw(performance.now());
+    show("scOver");
+    document.getElementById("overTitle").textContent = won
+      ? "مبروك! وصلت " + GOAL.toLocaleString("en-US") + " نقطة"
+      : "المسار اتقفل";
+    document.getElementById("overScore").textContent = "السكور: " + score.toLocaleString("en-US") + " · أحسن سكور: " + best.toLocaleString("en-US");
+
+    var tips = document.getElementById("overTips");
+    tips.innerHTML = "";
+    var head = document.createElement("strong");
+    head.style.color = "#fff";
+    head.innerHTML = '<span style="font-size:15px">بروستاجيفا</span> فيه 11 مادة فعالة مش زي أي منتج عشبي تاني';
+    tips.appendChild(head);
+    pick(SNIPPETS, 3).forEach(function (t) {
+      var el = document.createElement("strong");
+      el.style.fontWeight = "500";
+      el.textContent = t;
+      tips.appendChild(el);
+    });
+
+    if (S.phone) {
+      sendScore(score);
+    }
+  }
+
+  function pick(arr, n) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a.slice(0, n);
+  }
+
+  requestAnimationFrame(frame);
+
+  /* ---------------- tap ---------------- */
+
+  document.getElementById("zone").addEventListener("pointerdown", function (e) {
+    e.preventDefault();
+    if (phase !== "play") return;
+    st.g = Math.min(1, st.g + TAP_GAIN);
+    st.pulse = 1;
+  });
+
+  /* ---------------- api ---------------- */
+
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  function readStatus(phone) {
+    return fetch(API + "?a=status&phone=" + encodeURIComponent(phone) + "&t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("http"); return r.json(); });
+  }
+
+  function post(payload) {
+    return fetch(API, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    }).then(function () { return true; }).catch(function () { return false; });
+  }
+
+  function writeThenConfirm(payload, done, tries) {
+    return post(payload).then(function () {
+      var n = tries || 7;
+      function attempt(i) {
+        return sleep(i === 0 ? 800 : 1000).then(function () {
+          return readStatus(S.phone).catch(function () { return null; });
+        }).then(function (j) {
+          if (j && j.ok && done(j.d)) return j.d;
+          if (i + 1 >= n) return null;
+          return attempt(i + 1);
+        });
+      }
+      return attempt(0);
+    });
+  }
+
+  function sendScore(score) {
+    writeThenConfirm({ a: "game", phone: S.phone, score: score }, function (d) {
+      return d.best >= score;
+    }, 4).then(function (d) {
+      if (d) render(d);
+      else note("panelMsg", "النتيجة مش وصلت للسيرفر. اتأكد من النت وجرب تاني.", "bad");
+    });
+  }
+
+  /* ---------------- screens ---------------- */
+
+  function show(id) {
+    ["scForm", "scReady", "scOver"].forEach(function (k) {
+      document.getElementById(k).hidden = (k !== id);
+    });
+  }
+
+  var S = { phone: "", name: "", code: "", data: null, ref: "" };
+  var LS = "pgdoc_v1";
+
+  function saveLocal() {
+    try {
+      localStorage.setItem(LS, JSON.stringify({ phone: S.phone, name: S.name, code: S.code }));
+    } catch (e) {}
+  }
+
+  function loadLocal() {
+    try { return JSON.parse(localStorage.getItem(LS) || "null"); } catch (e) { return null; }
+  }
+
+  /* ---------------- form ---------------- */
+
+  var fGov = document.getElementById("fGov");
+  var fMarkaz = document.getElementById("fMarkaz");
+  var fHeard = document.getElementById("fHeard");
+
+  Object.keys(GOVS).forEach(function (g) {
+    var o = document.createElement("option");
+    o.value = g;
+    o.textContent = g;
+    fGov.appendChild(o);
+  });
+
+  HEARD.forEach(function (h) {
+    var o = document.createElement("option");
+    o.value = h;
+    o.textContent = h;
+    fHeard.appendChild(o);
+  });
+
+  fGov.addEventListener("change", function () {
+    fMarkaz.innerHTML = "";
+    var ph = document.createElement("option");
+    ph.value = "";
+    ph.disabled = true;
+    ph.selected = true;
+    ph.textContent = fGov.value ? "المركز" : "اختار المحافظة الأول";
+    fMarkaz.appendChild(ph);
+    (GOVS[fGov.value] || []).forEach(function (m) {
+      var o = document.createElement("option");
+      o.value = m;
+      o.textContent = m;
+      fMarkaz.appendChild(o);
+    });
+    fMarkaz.disabled = !fGov.value;
+  });
+
+  var fPhone = document.getElementById("fPhone");
+  fPhone.addEventListener("input", function () {
+    var v = fPhone.value.replace(/\D+/g, "").slice(0, 11);
+    if (v !== fPhone.value) fPhone.value = v;
+  });
+
+  function formError(msg) {
+    var el = document.getElementById("fErr");
+    if (!msg) { el.hidden = true; el.textContent = ""; return; }
+    el.hidden = false;
+    el.textContent = msg;
+  }
+
+  document.getElementById("btnStart").addEventListener("click", function () {
+    var btn = this;
+    var name = document.getElementById("fName").value.replace(/\s+/g, " ").trim();
+    var phone = fPhone.value.replace(/\D+/g, "");
+    var hospital = document.getElementById("fHosp").value.replace(/\s+/g, " ").trim();
+    var clinic = document.getElementById("fClinic").value.replace(/\s+/g, " ").trim();
+    var gov = fGov.value, markaz = fMarkaz.value, heard = fHeard.value;
+
+    if (name.length < 2) return formError("اكتب اسمك");
+    if (!/^01[0125][0-9]{8}$/.test(phone)) return formError("اكتب رقم موبايل مصري صح (11 رقم)");
+    if (!hospital) return formError("اكتب اسم المستشفى");
+    if (!clinic) return formError("اكتب مكان العيادة");
+    if (!gov) return formError("اختار المحافظة");
+    if (!markaz) return formError("اختار المركز");
+    if (!heard) return formError("قولنا عرفت اللعبة عن طريق إيه");
+
+    formError("");
+    btn.disabled = true;
+    btn.textContent = "ثانية واحدة...";
+
+    var payload = {
+      a: "register", name: name, phone: phone, hospital: hospital, clinic: clinic,
+      gov: gov, markaz: markaz, heard: heard, ref: S.ref || ""
+    };
+
+    post(payload).then(function () {
+      return sleep(1100);
+    }).then(function () {
+      return readStatus(phone).catch(function () { return null; });
+    }).then(function (j) {
+      btn.disabled = false;
+      btn.textContent = "ابدأ";
+      if (!j || !j.ok || !j.d) {
+        formError("التسجيل مش وصل. اتأكد من النت وجرب تاني.");
+        return;
+      }
+      S.phone = phone;
+      S.name = j.d.name || name;
+      S.code = j.d.code || "";
+      saveLocal();
+      render(j.d);
+      startPlay();
+    });
+  });
+
+  /* ---------------- play ---------------- */
+
+  function startPlay() {
+    st = fresh();
+    phase = "play";
+    document.getElementById("panel").hidden = false;
+    show("");
+    document.getElementById("scForm").hidden = true;
+    document.getElementById("scReady").hidden = true;
+    document.getElementById("scOver").hidden = true;
+    if (window.innerWidth < 520) {
+      document.getElementById("zone").scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+  }
+
+  document.getElementById("btnAgain").addEventListener("click", startPlay);
+  document.getElementById("btnPlay").addEventListener("click", startPlay);
+  document.getElementById("btnSee").addEventListener("click", scrollPanel);
+  document.getElementById("btnTasks").addEventListener("click", scrollPanel);
+
+  function scrollPanel() {
+    var p = document.getElementById("panel");
+    p.hidden = false;
+    p.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+
+  /* ---------------- panel ---------------- */
+
+  function note(id, text, kind) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    if (!text) { el.hidden = true; el.textContent = ""; return; }
+    el.hidden = false;
+    el.textContent = text;
+    el.className = "msg" + (kind ? " " + kind : "");
+  }
+
+  function render(d) {
+    if (!d) return;
+    S.data = d;
+    S.code = d.code || S.code;
+    S.name = d.name || S.name;
+
+    var won = !!d.won;
+    var pats = d.patients || 0;
+    var inv = d.invitesValid || 0;
+
+    document.getElementById("taskGame").className = "task" + (won ? " done" : "");
+    document.getElementById("vGame").textContent = won ? "تم ✓" : "لسه";
+
+    document.getElementById("taskPat").className = "task" + (pats >= NEED_PAT ? " done" : "");
+    document.getElementById("vPat").textContent = Math.min(pats, NEED_PAT) + "/" + NEED_PAT;
+
+    document.getElementById("taskInv").className = "task" + (inv >= NEED_INV ? " done" : "");
+    document.getElementById("vInv").textContent = Math.min(inv, NEED_INV) + "/" + NEED_INV;
+
+    var banner = document.getElementById("banner");
+    if (d.eligible) {
+      banner.className = "banner ok";
+      banner.textContent = "مبروك! انت مستوفي شروط هدية كازيون 1,500 جنيه. فريق ماش هيراجع بياناتك ويتواصل معاك على الرقم اللي سجلته.";
+    } else {
+      var miss = [];
+      if (!won) miss.push("توصل 13,000 نقطة");
+      if (pats < NEED_PAT) miss.push("تسجّل " + (NEED_PAT - pats) + " روشتة كمان");
+      if (inv < NEED_INV) miss.push("يدخل " + (NEED_INV - inv) + " دكتور كمان من لينك دعوتك ويلعب");
+      banner.className = "banner";
+      banner.textContent = "لسه فاضل: " + miss.join("، و") + ".";
+    }
+
+    // patients list
+    var pl = document.getElementById("patList");
+    pl.innerHTML = "";
+    (d.patientNames || []).forEach(function (n, i) {
+      var li = document.createElement("li");
+      var a = document.createElement("span");
+      a.textContent = (i + 1) + ". " + n;
+      var b = document.createElement("span");
+      b.className = "st ok";
+      b.textContent = "مسجلة ✓";
+      li.appendChild(a); li.appendChild(b);
+      pl.appendChild(li);
+    });
+
+    // invites list
+    var il = document.getElementById("invList");
+    il.innerHTML = "";
+    (d.invites || []).forEach(function (x) {
+      var li = document.createElement("li");
+      var a = document.createElement("span");
+      a.textContent = x.name || "دكتور";
+      var b = document.createElement("span");
+      b.className = "st" + (x.played ? " ok" : "");
+      b.textContent = x.played ? (x.won ? "لعب ووصل الهدف ✓" : "لعب ✓") : "لسه ما لعبش";
+      li.appendChild(a); li.appendChild(b);
+      il.appendChild(li);
+    });
+
+    // invite link
+    var link = inviteLink(d.code);
+    document.getElementById("invLink").value = link;
+    document.getElementById("waShare").href = "https://wa.me/?text=" + encodeURIComponent(
+      "العب «افتح المسار» من بروستاجيفا واجمع 13,000 نقطة:\n" + link
+    );
+
+    // patient form availability
+    var full = pats >= NEED_PAT;
+    document.getElementById("btnPat").disabled = full;
+    document.getElementById("btnPat").textContent = full ? "سجّلت 5 روشتات" : "أضف الروشتة";
+  }
+
+  function inviteLink(code) {
+    if (!code) return "";
+    return location.origin + location.pathname + "?ref=" + encodeURIComponent(code);
+  }
+
+  document.getElementById("btnCopy").addEventListener("click", function () {
+    var el = document.getElementById("invLink");
+    var btn = this;
+    var done = function () { btn.textContent = "اتنسخ ✓"; setTimeout(function () { btn.textContent = "انسخ"; }, 1800); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(el.value).then(done, function () { el.select(); document.execCommand("copy"); done(); });
+    } else {
+      el.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+    }
+  });
+
+  document.getElementById("btnPat").addEventListener("click", function () {
+    var btn = this;
+    var name = document.getElementById("pName").value.replace(/\s+/g, " ").trim();
+    var phone = document.getElementById("pPhone").value.replace(/\D+/g, "");
+    var age = document.getElementById("pAge").value.replace(/\D+/g, "").slice(0, 3);
+
+    if (name.length < 2) return note("patMsg", "اكتب اسم المريض", "bad");
+    if (!/^01[0125][0-9]{8}$/.test(phone)) return note("patMsg", "رقم تليفون المريض مش صح", "bad");
+    if (!S.phone) return note("patMsg", "سجّل بياناتك الأول", "bad");
+
+    var before = (S.data && S.data.patients) || 0;
+    btn.disabled = true;
+    note("patMsg", "بنسجل...");
+
+    writeThenConfirm({ a: "patient", phone: S.phone, pname: name, pphone: phone, page: age }, function (d) {
+      return d.patients > before;
+    }, 8).then(function (d) {
+      btn.disabled = false;
+      if (!d) return note("patMsg", "الروشتة مش وصلت. اتأكد من النت وجرب تاني.", "bad");
+      document.getElementById("pName").value = "";
+      document.getElementById("pPhone").value = "";
+      document.getElementById("pAge").value = "";
+      note("patMsg", "الروشتة اتسجلت ✓", "good");
+      render(d);
+    });
+  });
+
+  /* ---------------- boot ---------------- */
+
+  (function boot() {
+    var u = new URL(location.href);
+    S.ref = (u.searchParams.get("ref") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
+
+    var saved = loadLocal();
+    if (saved && saved.phone) {
+      S.phone = saved.phone;
+      S.name = saved.name || "";
+      S.code = saved.code || "";
+      show("scReady");
+      document.getElementById("readyHi").textContent = S.name ? "أهلاً د. " + S.name : "أهلاً بيك";
+      document.getElementById("panel").hidden = false;
+      readStatus(S.phone).then(function (j) {
+        if (j && j.ok && j.d) {
+          render(j.d);
+          document.getElementById("readyHi").textContent = "أهلاً د. " + (j.d.name || S.name);
+        } else {
+          show("scForm");
+          document.getElementById("panel").hidden = true;
+        }
+      }).catch(function () {
+        show("scForm");
+      });
+    } else {
+      show("scForm");
+    }
+  })();
+
+  window.addEventListener("error", function () {
+    note("panelMsg", "حصلت مشكلة في الصفحة. اعمل تحديث وجرب تاني.", "bad");
+  });
+})();
+</script>
+</body>
+</html>
